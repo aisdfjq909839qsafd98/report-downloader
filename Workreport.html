@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Dinesh Work Report</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    padding: 20px;
+}
+.container {
+    background: white;
+    padding: 20px;
+    max-width: 800px;
+    margin: auto;
+    border-radius: 8px;
+    box-shadow: 0px 3px 10px rgba(0,0,0,0.1);
+}
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 12px;
+}
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+button {
+    margin-top: 20px;
+    padding: 12px 20px;
+    background: #276ef1;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:hover {
+    background: #134fc2;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Dinesh Work Report Builder</h2>
+
+    <label>Date:</label>
+    <input type="date" id="date">
+
+    <label>Client Location:</label>
+    <input type="text" id="location" placeholder="Ex: Khammam">
+
+    <label>Report:</label>
+    <textarea id="report" rows="10" placeholder="Write your full report here..."></textarea>
+
+    <button onclick="downloadDoc()">Download Word File</button>
+</div>
+
+<script>
+function downloadDoc() {
+    const date = document.getElementById("date").value;
+    const loc   = document.getElementById("location").value;
+    const rep   = document.getElementById("report").value.replace(/\n/g, "<br>");
+
+    // Convert date from yyyy-mm-dd → dd-mm-yyyy
+    let formattedDate = "";
+    if (date) {
+        const parts = date.split("-");
+        formattedDate = `${parts[2]}-${parts[1]}-${parts[0]}`; 
+    }
+
+    // Word file HTML content
+    const htmlContent = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office'
+          xmlns:w='urn:schemas-microsoft-com:office:word'
+          xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><title>Dinesh Work Report</title></head>
+    <body>
+
+        <h1 style="font-size:22px;">Dinesh Work Report</h1>
+        <p><b>Date:</b> ${formattedDate}</p>
+        <p><b>Client Location:</b> ${loc}</p>
+
+        <h2 style="margin-top:20px;">Work Report:</h2>
+        <p>${rep}</p>
+
+    </body>
+    </html>
+    `;
+
+    const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+
+    const url = URL.createObjectURL(blob);
+
+    // Final filename with date
+    const filename = `Dinesh Work Report ${formattedDate}.doc`;
+
+    const link = document.createElement("a");
+    document.body.appendChild(link);
+    link.href = url;
+    link.download = filename;
+    link.click();
+
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>
